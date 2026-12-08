@@ -1,5 +1,7 @@
 #import "@preview/drafting:0.2.2"
 
+== Reviews
+
 @Romanengo2026 provide a review of methods for 3D city model reconstruction.
 #drafting.margin-note()[TODO: reiew related lit]
 They first list the methods of acquisition: photogrammetry, mobile/terrestrial laser scanning, aerial laser scanning, and mobile mapping systems.
@@ -57,5 +59,18 @@ They do mention some AI advancements in modelling but sans any specifics.
 
 @Wysocki2024 conduct a short review of existing 3D building reconstruction methods to develop new ones.
 They note a growing interest towards LOD3 models and use of learning-based approaches in reconstruction of LOD2 models.
+
+@Wang2018 is an older review on reconstruction techniques for different types of objects that can be found in the built environment: buildings, trees, roads, utilities, e.g. power lines, and free-form objects like statues.
+For buildings, power lines, and bridges, ALS point clouds are commonly used.
+Tree reconstruction is typically
+
+== Single Papers
+
+=== At TUDelft
+
+@Ledoux2021 is an early country-wide LOD1 (?) semantic city model.
+Note that it not only reconstructs the buildings but also waterways and land cover.
+
+
 
 #bibliography("references.bib")

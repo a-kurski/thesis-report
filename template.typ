@@ -1,0 +1,580 @@
+
+#import "@preview/marginalia:0.3.1" as marginalia: note, notefigure, wideblock
+//-- index at the end
+#import "@preview/in-dexter:0.7.2": *
+#import "@preview/suboutline:0.3.0": suboutline
+#import "@preview/showybox:2.0.4": showybox
+//-- headers
+#import "@preview/hydra:0.6.2": hydra
+//-- helper for numbering of figures and tables
+#import "@preview/headcount:0.1.1": dependent-numbering, reset-counter
+//-- subfigure
+#import "@preview/subpar:0.2.2"
+//-- pseudo-code
+#import "@preview/lovelace:0.3.0": *
+//-- siunitx
+#import "@preview/unify:0.8.1": num, numrange, qty, qtyrange, unit
+//-- icons
+#import "@preview/heroic:0.1.2": hi
+
+//-- natbib
+#let citet = cite.with(form: "prose")
+#let citep = cite
+
+
+//-- for wideblocks (to detect captions of wide figures)
+#let in-wideblock = state("in-wideblock", false)
+#let wideblock(side: auto, body) = {
+  in-wideblock.update(true)
+  marginalia.wideblock(side: side, body)
+  in-wideblock.update(false)
+}
+
+//-- for outlines
+#let in-outline = state("in-outline", false)
+// #set outline.entry(fill: none)
+#show outline: it => {
+  in-outline.update(true)
+  it
+  in-outline.update(false)
+}
+#let flex-caption(long, short) = context {
+  if in-outline.at(here()) { long } else { short }
+}
+#let flex-heading(long, short) = context {
+  if in-outline.get() { long } else { short }
+}
+
+
+//-- https://github.com/tingerrr/subpar/issues/16
+#let sub-figure-numbering = (super, sub) => numbering("1.1a", counter(heading).get().first(), super, sub)
+#let figure-numbering = super => numbering("1.1", counter(heading).get().first(), super)
+#let subfigure = subpar.grid.with(
+  numbering: figure-numbering,
+  numbering-sub-ref: sub-figure-numbering,
+  show-sub-caption: (number, caption) => {
+    text(size: 8pt, style: "normal", weight: "regular")[#caption]
+  },
+)
+
+
+
+
+//-- default for pseudo-code/lovelace
+#let my-lovelace-defaults = (
+  booktabs: true,
+  booktabs-stroke: 0.4pt + black,
+  hooks: .5em,
+  line-gap: 0.6em,
+)
+#let pseudocode-list = pseudocode-list.with(..my-lovelace-defaults)
+
+//-- margin notes are numbered 1, 2, 3, ... (superscript, in the text and in the margin);
+//-- margin figures (notefigure) and figure captions stay unnumbered
+#let note-number(..i) = super(numbering("1", ..i))
+#let note = note.with(numbering: note-number, text-style: (size: 8pt, style: "normal", weight: "regular"))
+#let notefigure = notefigure.with(
+  // dy: 20pt,
+  show-caption: (number, caption) => {
+    text(size: 8pt, style: "normal", weight: "regular")[
+      #number
+      *#caption.supplement #caption.counter.display(caption.numbering)*:
+      #caption.body
+    ]
+  },
+)
+
+#let minitoc(toc, youtube: none) = note(counter: none, dy:17pt)[
+  #showybox(
+    frame: (
+      // body-color: rgb("#3c7e43").lighten(80%),
+      body-color: olive.lighten(80%),
+      inset: 5pt,
+      thickness: 0pt,
+      // shadow: (
+      //   offset: 3pt,
+      // ),
+    ),
+    {
+      show outline: it => {
+        [#in-outline.update(true)]
+        it
+        [#in-outline.update(false)]
+      }
+      toc
+    },
+  )
+  #if youtube != none {
+    showybox(
+      frame: (
+        body-color: olive.lighten(20%),
+        inset: 12pt,
+        thickness: 0pt,
+      ),
+      body-style: (
+        align: center,
+        color: white,
+      ),
+     [#show link: set text(fill: white)
+      #box(baseline: 0.25em, image("misc/youtube.svg", height: 8pt))
+      #h(5pt)
+      #link(youtube, youtube.replace("https://", ""))]
+    )
+  }
+]
+
+#let box-practice(title, body) = figure(placement: auto)[
+  #showybox(
+    frame: (
+      border-color: orange.darken(50%),
+      title-color: orange.lighten(20%),
+      body-color: orange.lighten(85%),
+    ),
+    title-style: (
+      color: white,
+      weight: "bold",
+    ),
+    shadow: (
+      offset: 1pt,
+    ),
+    title: hi("cog", solid: false) + " " + title,
+    body,
+  )
+]
+#let box-toread(title, body) = figure(placement: auto)[
+  #showybox(
+    frame: (
+      border-color: blue.darken(50%),
+      title-color: blue.lighten(20%),
+      body-color: blue.lighten(95%),
+    ),
+    title-style: (
+      color: white,
+      weight: "bold",
+    ),
+    shadow: (
+      offset: 1pt,
+    ),
+    title:  hi("arrow-top-right-on-square") + " " + title,
+    body,
+  )
+]
+#let box-info(title, body) = figure(placement: auto)[
+  #showybox(
+    frame: (
+      border-color: olive.darken(50%),
+      title-color: olive.lighten(20%),
+      body-color: olive.lighten(95%),
+    ),
+    title-style: (
+      color: white,
+      weight: "bold",
+    ),
+    shadow: (
+      offset: 1pt,
+    ),
+    title: hi("information-circle", solid: false) + " " + title,
+    body,
+  )
+]
+
+
+//-- stroke of the vertical bars (running header + chapter openings)
+
+//-- vertical bar used in the running header (as in the kaobook class).
+//-- It is 18mm tall and sits on the text baseline (1mm below it), so its top
+//-- is level with the top of the page. It is zero-width, so it does not affect
+//-- the layout of the header.
+#let header-bar(
+  height: 18mm,
+  depth: 1mm,
+  stroke: 0.6pt,
+) = box(
+  height: height,
+  baseline: depth,
+  line(stroke: stroke, length: height, angle: 90deg),
+)
+
+#let tbtemplate(
+  title: none,
+  subtitle: none,
+  authors: (),
+  //-- thesis info (all optional, shown on the title page when set)
+  degree: none,
+  institution: none,
+  supervisors: (),
+  date: none, //-- a datetime (also written to the PDF metadata) or a string
+  version: "",
+  version-prefix: "v",
+  lang: "en",
+  cover: false,
+  cover-front: "./cover/cover_front.pdf", //-- relative to template.typ
+  cover-back: "./cover/cover_back.pdf",
+  body,
+) = {
+  let authors = if type(authors) == array { authors } else { (authors,) }
+  let supervisors = if type(supervisors) == array { supervisors } else { (supervisors,) }
+
+  //-- PDF metadata
+  set document(
+    title: title,
+    author: authors.filter(a => type(a) == str),
+    ..if type(date) == datetime { (date: date) },
+  )
+  set text(lang: lang)
+
+  if cover == true {
+    page(
+      width: 210mm,
+      height: 297mm,
+      margin: 0pt,
+    )[
+      #image(
+        cover-front,
+        page: 1,
+        width: 100%,
+        height: 100%,
+        fit: "contain",
+      )
+    ]
+    pagebreak()
+    pagebreak()
+  }
+
+  set page(
+    numbering: "i",
+  )
+
+  let serif-font = ("TeX Gyre Pagella", "Palatino", "New Computer Modern") //-- https://www.1001fonts.com/tex-gyre-pagella-font.html
+  let sans-font = ("TeX Gyre Heros", "Source Sans Pro", "Calibri") //-- https://www.1001fonts.com/texgyreheros-font.html + https://github.com/adobe-fonts/source-sans-pro
+  let math-font = ("Stix Two Math", "New Computer Modern Math") //-- free: https://github.com/stipub/stixfonts
+  // let math-font = ("TeX Gyre Pagella Math", "Stix Two Math", "New Computer Modern Math") //-- free: https://github.com/stipub/stixfonts
+  let mono-font = ("Consolas", "Monaco") //-- Input Mono Condensed
+  set text(
+    font: serif-font,
+    size: 10pt,
+  )
+  set par(
+    justify: true,
+    leading: 0.53em,
+  )
+
+  show heading: set text(font: serif-font, weight: "bold")
+  show heading.where(level: 1): it => counter(figure.where(kind: image)).update(0) + it
+  show heading.where(level: 1): it => counter(figure.where(kind: table)).update(0) + it
+  show heading.where(level: 1): it => {
+    set par(justify: false)
+    pagebreak(weak: true, to: "odd")
+    // place(top+right)[
+    //   #rect(fill: blue, width: 10%, height: 10%)
+    // ]
+    align(left, text(font: serif-font, hyphenate: false, weight: "bold", size: 18pt, it))
+    // note(counter(heading).get().first())
+    // place(top, note(counter: none, side: "outer")[#text(font: sans-font, hyphenate: false, weight: "bold", size: 28pt, "1")])
+    v(2em)
+  }
+  show heading.where(level: 2): it => {
+    v(3em, weak: true)
+    text(font: serif-font, size: 14pt, weight: "bold", it)
+    v(2em, weak: true)
+  }
+  show heading.where(level: 3): it => {
+    v(3em, weak: true)
+    text(font: serif-font, size: 11pt, it)
+    v(1.5em, weak: true)
+  }
+  show heading.where(level: 4): it => {
+    let title = it.body
+    v(1em)
+    strong(title + ".") + h(0.8em)
+  }
+
+  //-- figures
+  // show figure.where(kind: image): set figure(numbering: figure-numbering)
+  show figure.caption.where(position: bottom): note.with(
+     counter: none, shift: "avoid", keep-order: true
+  )
+
+  //-- tables
+  set table(
+    inset: 3pt,
+    stroke: none,
+  )
+  set table.hline(stroke: 0.5pt)
+  set table.vline(stroke: 0.5pt)
+
+
+
+  // show heading.where(level: 1): it => pagebreak(weak: true, to: "odd") + it.body
+  // show heading.where(level: 1): it => align(right, text(font: sans-font, hyphenate: false, weight: "bold", size: 18pt, it)) + v(2em)
+
+  //-- math
+  show math.equation: set text(font: math-font)
+  set math.equation(numbering: "(1)")
+  // show heading.where(level: 1): it => {
+  //   counter(math.equation).update(0)
+  //   it
+  // }
+
+  //-- raw font
+  show raw: set text(font: mono-font)
+
+  // Set link style
+  // show link: set text(fill: rgb("#1a1a1a"), font: mono-font)
+  show link: it => text(fill: rgb("#3087b3"), font: mono-font, it)
+  // show link: set text(blue)
+  show ref: set text(blue)
+
+
+  set list(indent: 1em, tight: true)
+  show list: it => v(1.5em, weak: true) + it + v(1.5em, weak: true)
+  set enum(indent: 1em, tight: true)
+  show enum: it => v(1.5em, weak: true) + it + v(1.5em, weak: true)
+  set terms(indent: 1em)
+  show terms: it => v(1.5em, weak: true) + it + v(1.5em, weak: true)
+
+  show quote: it => v(1.5em, weak: true) + pad(left: 2em, right: 2em, it) + v(1.5em, weak: true)
+
+  //-- figure caption in the margin + Figure 1.2: in bold
+  set figure(gap: 0.55em) // neccessary in both cases
+  set figure.caption(position: bottom)
+  //-- captions of wide figures (inside #wideblock) are placed under the figure (in flow),
+  //-- because the figure occupies the margin where the note would be placed
+  show figure.caption: it => context {
+    if in-wideblock.get() {
+      align(left, text(size: 8pt, style: "normal", weight: "regular")[
+        *#it.supplement #it.counter.display(it.numbering)*: #it.body
+      ])
+    } else {
+      note(
+        alignment: "bottom",
+        counter: none,
+        shift: "avoid",
+        keep-order: true,
+      )[*#it.supplement #it.counter.display(it.numbering)*: #it.body]
+    }
+  }
+
+  // Title page: unnumbered, and reset counter so next page is I
+  if title != none {
+    [
+      #set page(numbering: none)
+      #counter(page).update(0)
+      #align(center)[
+        #v(5cm)
+        #text(font: sans-font, size: 20pt, weight: "bold", title)
+        #if subtitle != none {
+          v(2mm)
+          text(font: sans-font, size: 14pt, subtitle)
+        }
+        #if authors.len() > 0 {
+          v(5mm)
+          grid(
+            columns: (5cm,) * calc.min(authors.len(), 2),
+            inset: 5pt,
+            ..authors.map(a => text(1.2em, a)),
+          )
+        }
+        #if degree != none or institution != none {
+          v(1.5cm)
+          if degree != none [#text(1.1em, degree) \ ]
+          if institution != none { text(1.1em, institution) }
+        }
+        #if supervisors.len() > 0 {
+          v(1cm)
+          emph(if supervisors.len() == 1 [Supervisor] else [Supervisors])
+          linebreak()
+          supervisors.join(linebreak())
+        }
+        #if date != none {
+          v(1cm)
+          if type(date) == datetime {
+            date.display("[day padding:none] [month repr:long] [year]")
+          } else { date }
+        }
+        #if version != none and version != "" {
+          v(5mm)
+          text(font: mono-font, size: 10pt, version-prefix + version)
+        }
+      ]
+      // #pagebreak()
+    ]
+  }
+  body
+
+  if cover == true {
+    //-- make sure the back cover ends up on a left (even) page
+    set page(numbering: none)
+    pagebreak(to: "even")
+    page(
+      width: 210mm,
+      height: 297mm,
+      margin: 0pt,
+    )[
+      #image(
+        cover-back,
+        page: 1,
+        width: 100%,
+        height: 100%,
+        fit: "contain",
+      )
+    ]
+  }
+}
+
+// Front matter: Roman numerals, remember last page via metadata
+#let front-matter(body) = {
+  set page(numbering: "i")
+  counter(page).update(1)
+  body
+  // // store the last front-matter page number
+  // context [#metadata(counter(page).get()) <front-matter>]
+}
+
+// Main matter: Arabic numerals from 1
+//-- page geometry of the main matter (A4: 210mm wide). The text width is what is left:
+//-- 210 - (10+5+5) - (15+50+5) = 120mm with these defaults.
+#let default-margins = (
+  inner: (far: 10mm, width: 5mm, sep: 5mm),
+  outer: (far: 15mm, width: 50mm, sep: 5mm),
+  top: 2.5cm,
+  bottom: 2.5cm,
+)
+
+#let main-matter(margins: (:), body) = {
+  //-- shallow merge: any key given in main.typ replaces the default one entirely
+  //-- (an empty "()" in main.typ is an array, so treat it as "no overrides")
+  let margins = default-margins + if type(margins) == dictionary { margins } else { (:) }
+  let text-width = 210mm - (
+    margins.inner.far + margins.inner.width + margins.inner.sep
+    + margins.outer.far + margins.outer.width + margins.outer.sep
+  )
+  //-- header
+  //-- the header is built by hand (instead of with marginalia.header()) so that the
+  //-- padding into the margins and the content are computed in the same context:
+  //-- otherwise the padding can be computed with the other page parity, shifting the
+  //-- whole header line inwards by one margin (this happened on p.18 of ch.3).
+  //-- NB: the margin geometry must match the marginalia.setup below.
+  set page(header: context {
+    let inner = margins.inner
+    let outer = margins.outer
+    let is-odd = calc.odd(here().page())
+    let (leftm, rightm) = if is-odd { (inner, outer) } else { (outer, inner) }
+    let title = if is-odd { hydra(1) } else { hydra(2) }
+    if not (is-odd and title == none) {
+      set text(size: 10pt, style: "italic")
+      let number = box(
+        width: 7mm,
+        align(if is-odd { left } else { right }, counter(page).display()),
+      )
+      //-- the page number and the title are both 3mm away from the vertical bar
+      let group = if is-odd {
+        title + h(3mm) + header-bar() + h(3mm) + number
+      } else {
+        number + h(3mm) + header-bar() + h(3mm) + title
+      }
+      pad(
+        left: -(leftm.width + leftm.sep),
+        right: -(rightm.width + rightm.sep),
+        align(if is-odd { right } else { left }, group),
+      )
+    }
+    //-- previous attempts, kept for reference:
+    // move(dy: 3mm, line(stroke: 0.6pt, start: (173mm, 20mm), end: (173mm, -50mm)))
+    // move(dy: 3mm, line(stroke: 0.6pt, start: (-53mm, 20mm), end: (-53mm, -50mm)))
+    // place(dx: 100mm, dy: 1cm, align(left, emph(hydra(1))))
+    // place(right, emph(hydra(1) + " • " + counter(page).display() + [🚀]))
+    // marginalia.header(text-style: (size: 10pt), align(right, emph(hydra(2))), [hugo], counter(page).display())
+    // marginalia.header(text-style: (size: 10pt), [a], [b], align(right, emph(hydra(2) + h(1cm) + counter(page).display())))
+    // marginalia.header(text-style: (size: 10pt), [], [], align(left, counter(page).display() + h(1cm) + emph(hydra(1))))
+  })
+  set page(numbering: none)
+
+  counter(page).update(1)
+  set heading(numbering: "1.1")
+  set figure(numbering: dependent-numbering("1.1"))
+  show heading: reset-counter(
+    counter(figure.where(kind: image)),
+  )
+  show heading: reset-counter(
+    counter(figure.where(kind: table)),
+  )
+  counter(heading).update(0)
+
+  show heading.where(level: 1): set heading(supplement: [Chapter])
+
+  show: marginalia.setup.with(
+    // A4: 210mm x 297mm
+    inner: margins.inner,
+    outer: margins.outer,
+    // main text is 120mm with the default margins
+    // inner: (far: 15mm, width: 0mm, sep: 5mm),
+    // outer: (far: 15mm, width: 50mm, sep: 5mm),
+    top: margins.top,
+    bottom: margins.bottom,
+    book: true,
+    clearance: 12pt,
+  )
+  show heading.where(level: 1): it => {
+    set par(justify: false)
+    counter(figure.where(kind: image)).update(0)
+    counter(figure.where(kind: table)).update(0)
+    pagebreak(weak: true, to: "odd")
+    block(
+      width: 100%,
+      below: 2em,
+      grid(
+        columns: (text-width, 5mm, 1fr),
+        align: (right, center, left),
+        place(
+          bottom+right,
+  			  text(
+            size: 1.8em,
+  					it.body,
+  			  )
+        ),
+        // place(bottom+center,
+        //   line(stroke: 0.6pt, start: (0mm, 0mm), end: none, angle: 90deg, length: 100%),
+        // ),
+        move(dy:3mm, line(stroke: 0.9pt, start: (0mm, 20mm), end: (0mm, -50mm))),
+        place(
+          bottom+left,
+          text(
+    				size: 6em,
+    				weight: "semibold",
+    				style: "italic",
+    				fill: luma(25%),
+    				counter(heading).display(),
+    			)
+        )
+      )
+    )
+  }
+  // --
+  // show: marginalia.show-frame
+  //--
+  // set page(
+  //   header: context if here().page() > 1 {
+  //     marginalia.header(
+  //       text-style: (size: 8pt),
+  //       // [Page #counter(page).display("1 of 1", both: true)],
+  //       // [#smallcaps[Marginalia] #text(fill: luma(60%))[ledoux]],
+  //       [#counter(page).display() --- ],
+  //     )
+  //   },
+  // )
+  body
+}
+
+// Back matter: Roman numerals continuing from front matter
+#let back-matter(body) = {
+  set page(numbering: none)
+  // set heading(numbering: none)
+  // counter(heading).update(0)
+  set page(
+    header: none
+  )
+
+  body
+}
+  //
