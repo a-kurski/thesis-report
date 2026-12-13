@@ -72,7 +72,13 @@
 //-- margin notes are numbered 1, 2, 3, ... (superscript, in the text and in the margin);
 //-- margin figures (notefigure) and figure captions stay unnumbered
 #let note-number(..i) = super(numbering("1", ..i))
-#let note = note.with(numbering: note-number, text-style: (size: 8pt, style: "normal", weight: "regular"))
+//-- keep the marker on the preceding word: marginalia puts the marker in a box, and Typst
+//-- allows a line break before any inline box (even with no space). h(0pt, weak: true)
+//-- swallows a space written before #note, and the word joiner (U+2060) forbids the break.
+#let note = {
+  let base = note.with(numbering: note-number, text-style: (size: 8pt, style: "normal", weight: "regular"))
+  (..args) => h(0pt, weak: true) + sym.wj + base(..args)
+}
 #let notefigure = notefigure.with(
   // dy: 20pt,
   show-caption: (number, caption) => {
@@ -321,14 +327,13 @@
 
   // Set link style
   // show link: set text(fill: rgb("#1a1a1a"), font: mono-font)
-  //-- URLs in the mono font; internal links (e.g. margin-note numbers) keep the text font
+  //-- only online links (URLs, DOIs) are styled: blue + mono font;
+  //-- internal links (citations, cross-references, margin-note numbers) stay black in the text font
   show link: it => if type(it.dest) == str {
     text(fill: rgb("#3087b3"), font: mono-font, it)
-  } else {
-    text(fill: rgb("#3087b3"), it)
-  }
+  } else { it }
   // show link: set text(blue)
-  show ref: set text(blue)
+  // show ref: set text(blue)
 
 
   set list(indent: 1em, tight: true)

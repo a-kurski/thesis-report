@@ -108,7 +108,8 @@
   // #pagebreak()
 
   //-- main chapters
-  #include "010-theory-context.typ"
+  #include "report/intro.typ"
+  #include "report/010-theory-context.typ"
 //   #include "whatisterrain/whatisterrain.typ" //-- 01
 //   #include "acquisition/acquisition.typ"     //-- 02
 //   #include "gdem/gdem.typ"                   //-- 03
