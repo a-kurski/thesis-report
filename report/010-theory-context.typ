@@ -21,26 +21,49 @@ In the early 2010s, the first algorithms for city reconstruction start appearing
 #cite(<Romanengo2026>, form: "prose") and #cite(<Krishnakumar2026>, form: "prose") have recently conducted reviews of these algorithms.
 #cite(<Wang2018>, form: "prose") present an earlier review describing algorithms for reconstructing different kinds of urban objects, not just buildings: trees, vegetation, power lines etc.
 
-Both #cite(<Romanengo2026>, form: "author") and #cite(<Krishnakumar2026>, form: "author") identify a generic city model reconstruction pipeline: it consists of acquistion, preprocessing, classification, segmentation, and finally geometry reconstruction.
+=== Typical Reconstruction Pipeline
+
+Both #cite(<Romanengo2026>, form: "author") and #cite(<Krishnakumar2026>, form: "author") identify a generic city model reconstruction pipeline: it consists of acquistion, preprocessing, classification, segmentation, and finally geometry reconstruction. #note(block-style: (fill: oklch(80%, 0.1052, 20.23deg), inset: 3pt))[to Ken: do you think this should perhaps become a subsection?]
 
 + During *acquisition*, the reality is captured such that it can be used for the later stages of the reconstruction pipeline.
-  The two common acquisition methods are photogrammetry and lidar.
-    - photogrammetry
-    - lidar
-  Additionally, several methods rely on non-point-cloud datasets --- most commonly, building footprints represented as vector data #cite(<Romanengo2026>, supplement: [p.4]) and sometimes, aerial or street view imagery #cite(<Romanengo2026>, supplement: [p.16]).
-+ *Preprocessing.*
-+ *Classification.*
-+ *Segmentation.*
-+ *Geometry Reconstruction.*
+  The geometry is most commonly reconstructed from point clouds, which are most commonly acquired via photogrammetry or laser scanning.
+    - *Photogrammetry* is a collection of methods for reconstructing 3D geometry from 2D images (as the name suggests, photographs) --- the two most common are Structure from Motion (SfM) and Multi-View Stereo (MVS).
+      Photogrammetric point clouds appear to be a relatively uncommon data source for 3D city models: only one method explicitly uses them as input #cite(<Li2021>, supplement: [cited in #cite(<Romanengo2026>, form: "prose")]).
+    - *Laser scanning* is an active acquisition method which utilises lidar --- determining distance to object by shining a laser onto them and measuring the time it takes for the signal to return.
+      Laser scanning is typically classified based on what the scanner is mounted onto: terrestrial laser scanning (TLS) if it is static and on the ground, mobile laser scanning (MLS) if it is mounted on a moving vehicle, and aerial laser scanning (ALS) if it is carried by an aeroplane or a drone.
+      Sometimes @Krishnakumar2026, drone laser scanning (UAVLS — unmanned aerial vehicle laser scanning) is distinguished from ALS.
+      ALS appears to be the most common data source for 3D city models.
+  Additionally, several reconstruction methods rely on non-point-cloud datasets --- most commonly, building footprints represented as vector data #cite(<Romanengo2026>, supplement: [p.4]) and sometimes, aerial or street view imagery #cite(<Romanengo2026>, supplement: [p.16]).
++ *Preprocessing* is required as raw point cloud data may contain acquisition artefacts or be misaligned.
+  It typically involves the following steps #cite(<Krishnakumar2026>, supplement: [p. 8836]):
+  - *Registration* is the process of aligning several point clouds such that they best match.
+    For ALS, registration is typically performed based on GNSS and telemetry information of the aeroplane, rather than as a dedicated postprocessing step.
+  - *Denoising and outlier removal* refers to cleaning up the acquistion artefacts --- sensor noise, multipath errors, or others.
+    The aim of this step is to best estimate the _true_ shape of the object, removing points that do not correspond to it.
+  - *Downsampling* may be performed to reduce the storage and processing requirements of a point cloud.
+    The methods presented by #cite(<Krishnakumar2026>, form: "author", supplement: [p. 8837]) are all designed to ensure a relatively uniform point distribution and preserve geometric fidelity.
++ *Classification* (#cite(<Krishnakumar2026>, form: "author") use the term _semantic segmentation_) describes assigning different points in the PC to different classes.
+  The typical classes are e.g. ground, building, or vegetation #cite(<Asprs2025>, supplement: [sec. 2.5.1]).
+  (#cite(<Krishnakumar2026>, form: "author") present several learning-based approaches for point cloud classification.
+  There are also deterministic, purely geometry-based approaches @Bremer2013 which are not mentioned by #cite(<Krishnakumar2026>, form: "author").
+  Classification typically precedes segmentation, but the order may vary in practice.
++ *Segmentation* is the process of assigning objects of the same class to different object instances (#cite(<Krishnakumar2026>, form: "author") use the term _instance segmentation_).
+  #cite(<Romanengo2026>, form: "author") mention different approaches to segmentation, typically clustering- or learning-based.
+  Some algorithms appear to rely on the footprint dataset for segmentation.
++ *Geometry Reconstruction* is the final step of the pipeline, described in detail in @sec:geometry-reconstruction.
+  It involves finding geometric primitives --- lines, planes, or volumetric primitives --- which best fit the shape of the point cloud.
+
+=== Geometry Reconstruction <sec:geometry-reconstruction>
+
 
 
 == Pattern Recognition
 
 == Mass Housing
 
-The term _mass housing_ is conventionally used to describe a government- or company-led large housing developments meant to house a large number of people, often with the aim of improving their living conditions @Glendinning2021 @Urban2012.
+The term _mass housing_ is conventionally used to describe a government- or company-led large housing developments meant to house #note[too many "houses" in a row] a large number of people, often with the aim of improving their living conditions @Glendinning2021 @Urban2012.
 While this definition accurately describes the social aspect of mass housing, it does not describe the morphological similarities often found among these projects. #note[TODO: ask about writing style]
-The traits of mass housing suggested by #citet(<Kwofie2014>) appear more relevant within the context of this thesis:
+The traits of mass housing suggested by #cite(<Kwofie2014>, form: "prose") appear more relevant within the context of this thesis:
 #quote[The design and construction of standardised multiple domestic house-units usually in the same or several geographical locations, executed within the same project scheme and under the same management and contract.]
 "Same project scheme" is of particular use as it #note[supposedly~--- the thesis is about figuring this out] enables densifying point clouds of buildings constructed according to the same project.
 #note[TODO: consider rewriting]
