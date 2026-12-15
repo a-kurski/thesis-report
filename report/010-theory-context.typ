@@ -50,10 +50,10 @@ Both #cite(<Romanengo2026>, form: "author") and #cite(<Krishnakumar2026>, form: 
 + *Segmentation* is the process of assigning objects of the same class to different object instances (#cite(<Krishnakumar2026>, form: "author") use the term _instance segmentation_).
   #cite(<Romanengo2026>, form: "author") mention different approaches to segmentation, typically clustering- or learning-based.
   Some algorithms appear to rely on the footprint dataset for segmentation.
-+ *Geometry Reconstruction* is the final step of the pipeline, described in detail in @sec:geometry-reconstruction.
++ *Geometry Reconstruction* is the final step of the pipeline, described in detail in @sec:reconstruction-approaches.
   It involves finding geometric primitives --- lines, planes, or volumetric primitives --- which best fit the shape of the point cloud.
 
-=== Geometry Reconstruction <sec:geometry-reconstruction>
+=== Approaches to Geometry Reconstruction <sec:reconstruction-approaches>
 
 
 
