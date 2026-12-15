@@ -66,7 +66,7 @@ The notes file rates every paper as high, medium or low, so that you can skip th
 None of these covers repetition between buildings in airborne data (my reading).
 
 - [Mitra 2013](https://doi.org/10.1111/cgf.12010), *Symmetry in 3D geometry*: **the one to read.**
-  It covers every way of finding repeats within one shape up to 2012, and states your idea in so many words: symmetric parts are repeated measurements of the same geometry (p. 17 of the version in `local/papers/`).
+  It covers every way of finding repeats within one shape up to 2012, and states your idea in so many words: symmetric parts are repeated measurements of the same geometry (p. 16 of the version in `local/papers/`).
   It also warns that finding them reliably is the hard part when the data is badly undersampled.
 - [Musialski 2013](https://doi.org/10.1111/cgf.12077), *A survey of urban reconstruction*: not in `docs/literature.md`.
   Covers reconstruction from photographs and laser scans up to 2013; section 4.2 lists the work on repetition in facades.
