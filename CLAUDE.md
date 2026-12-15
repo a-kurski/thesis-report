@@ -25,6 +25,7 @@ To suggest a change to the report, quote the passage and give your version, in a
 - `lit-review.typ`: the author's reading notes. Compiles on its own; not part of the thesis.
 - `references.bib`: the only bibliography (BibTeX, maintained in JabRef). Keep the `@Comment{jabref-meta: ...}` line at the end.
 - `docs/`: Markdown written by agents (see above). `docs/literature.md` is a literature map on detecting repeated parts in point clouds. Background for the pattern-recognition chapter; read it when working on that, not by default. Its papers are not in `references.bib` unless added.
+- `docs/claude/`: literature review by Claude. `literature-review.md` has the findings and what to read first; `literature-notes.md` has a short entry per paper. Entries marked "Not read in full" rest on an abstract or a summary only.
 - `weekly/`: the author's notes for weekly supervisor meetings. Read for context; don't edit unless asked.
 - `local/`: gitignored paper PDFs and private notes. Usually absent on the server.
 - PDFs are gitignored. Never commit them.
