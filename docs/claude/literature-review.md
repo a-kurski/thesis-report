@@ -3,6 +3,7 @@
 *Written by Claude. 2026-12-15. Based on 173 papers read in full: 163 of the 212 in [`docs/literature.md`](../literature.md) and 10 others. The remaining 49 have no free PDF that I could download.*
 *Every paper has a short note in [`literature-notes.md`](literature-notes.md); the PDFs are in `local/papers/`, which git ignores.*
 *"My inference" marks a conclusion that is mine and not the paper's.*
+*Added on 2026-12-16: [`other-fields.md`](other-fields.md), on useful papers from outside the building domain.*
 
 ## In short
 
@@ -302,6 +303,7 @@ If the footprints do not separate the dwellings, [Khoshelham 2007](https://www.i
 This is my suggestion too.
 Take a row of identical houses in a very dense scan, thin it to the density you expect to work with, merge 2, 4, 8 and more copies, and measure the error against the dense original.
 That gives a curve of accuracy against number of copies, which I found in none of the building papers: [Zheng 2010](https://doi.org/10.1145/1833349.1778831), [Demir 2015b](https://doi.org/10.1109/iccv.2015.248) and [Wichmann & Kada 2016](https://doi.org/10.5194/isprs-annals-iii-3-371-2016) judge the merged results by eye, and I saw no figures from [Zhu 2013](https://doi.org/10.1117/12.2031520) either.
+In electron microscopy this plot is standard, and so is a check that needs no dense original: merge two halves of the copies separately and compare them (see [`other-fields.md`](other-fields.md)).
 
 Choose the settings on one area and test on another.
 The same method put 5% of the points in the wrong group with settings tuned per data set ([Magri 2014](https://doi.org/10.1109/cvpr.2014.505)), and 55% with one fixed setting on a larger set ([Barath 2019](https://doi.org/10.1109/iccv.2019.00388)).

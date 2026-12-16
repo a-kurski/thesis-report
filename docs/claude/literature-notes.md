@@ -1,6 +1,6 @@
 # Notes on the papers
 
-*Written by Claude. 2026-12-15. Based on 173 papers read in full: 163 of the 212 in [`docs/literature.md`](../literature.md) and 10 others. The remaining 49 have no free PDF that I could download.*
+*Written by Claude. 2026-12-15, last section added 2026-12-16. Based on 180 papers read in full: 163 of the 212 in [`docs/literature.md`](../literature.md) and 17 others. The remaining 49 have no free PDF that I could download.*
 *Summary and advice are in [`literature-review.md`](literature-review.md); the PDFs are in `local/papers/`.*
 *The notes are based on the full text of each paper, unless an entry says "Not read in full".*
 *Anything marked as my inference, my arithmetic or my assessment is not in the paper.*
@@ -2489,3 +2489,119 @@ Relevance: **low** (as far as I can tell).
 - **Input:** a scan of buildings from above, with one height per place.
 - Regularities are equal directions and aligned positions of roof and facade planes; the abstract does not say whether they also hold between buildings.
 - Zhu 2013 refers to it for this step.
+
+## Papers from other fields, added later
+
+These are discussed in [`other-fields.md`](other-fields.md).
+
+### Benson 1999
+
+*Tandem repeats finder: a program to analyze DNA sequences* ([link](https://doi.org/10.1093/nar/27.2.573)).
+PDF: `Benson1999_Tandem-repeats-finder-a-program-to-analyze-DNA-sequences.pdf`.
+Relevance: **high**.
+
+- Finds stretches of DNA in which a piece is repeated directly after itself, also when the copies have changed since; neither the piece nor its length has to be known.
+- **Mechanism:** looks for short exact matches at a common distance, lets that distance drift a little because letters can be inserted or lost, and tests whether there are enough matches and whether they are spread over the whole piece.
+- The spread separates real rows of copies from one detail that occurs twice (pp. 3-4).
+- The typical copy is found by majority vote, after which all copies are aligned with it again (p. 5).
+- A row may be reported at up to three lengths, such as 26, 52 and 78; the shortest is not always chosen, because a longer one can fit much better (p. 5).
+- Found a repeat in which only 74% of the letters match between neighbours and 7% are inserted or lost.
+- A row of dwellings with extensions has the same structure: copies next to each other, each changed on its own (my inference).
+- **Limits:** works on letters, so heights would have to be turned into classes first (my inference); has no real measure of significance yet, only a cut-off score from simulations.
+
+### Yeh 2016
+
+*Matrix profile I: all pairs similarity joins for time series* ([link](https://doi.org/10.1109/icdm.2016.0179)).
+PDF: `Yeh2016_Matrix-Profile-I-All-Pairs-Similarity-Joins-for-Time-Series.pdf`.
+Relevance: **medium**.
+
+- Gives for every position in a series of numbers the distance to the most similar stretch elsewhere, and where that stretch is.
+- The lowest values are the best repeats, the highest values the stretches that resemble nothing else (pp. 3 and 8).
+- Places that few links between similar stretches pass over are boundaries between two kinds of pattern (p. 9).
+- **Mechanism:** compares every stretch with all others through a Fourier transform, so the result is exact; the length of the stretch is the only setting, and no threshold is needed.
+- 131,072 values took 15 minutes on a desktop of 2016; stopping early already gives a good answer.
+- The code is public.
+- A height profile along a street would be short by these standards: 1 km at 10 cm is 10,000 values (my arithmetic).
+- **Limits:** one fixed length; every stretch is scaled to the same mean and spread, so absolute height is lost and flat stretches may turn into noise (last part my inference).
+
+### Castaño-Díez & Zanetti 2019
+
+*In situ structure determination by subtomogram averaging* ([link](https://doi.org/10.1016/j.sbi.2019.05.011)).
+PDF: `CastanoDiez2019_In-situ-structure-determination-by-subtomogram-averaging.pdf`.
+Relevance: **high**.
+
+- Review of how many noisy and incomplete copies of a molecule in a 3D image of a cell are found, aligned, merged, sorted into types and checked.
+- The same steps as in the thesis's pipeline, for copies that are also seen from a limited range of directions (first half my inference).
+- Candidates can be placed along a known structure, such as a thread or a membrane, which also gives their rough direction; footprints and streets could do this for dwellings (last part my inference).
+- The example to align with can be made from the copies themselves.
+- Types are separated either after alignment, by comparing all pairs, or during it, by letting several examples compete for each copy.
+- Two checks (Fig. 3, pp. 4 and 6): positions that started on a dense grid settle into a regular pattern, and structure outside the part used for alignment becomes visible too; with false copies everything stops at the edge of that part.
+- **Limits:** a short review without figures on accuracy; images built of cubes, not points.
+
+### Stagg 2014
+
+*ResLog plots as an empirical metric of the quality of cryo-EM reconstructions* ([link](https://doi.org/10.1016/j.jsb.2013.12.010)).
+Version: read as text from PubMed Central, without the figures and supplement; not in `local/papers/`.
+Relevance: **high**.
+
+- Shows how the sharpness of a merged model grows with the number of copies: one divided by the resolution follows a straight line against the logarithm of the number of copies.
+- **Mechanism:** merges random subsets of growing size, 20 times each, and fits a line.
+- Turning half or three quarters of the copies at random moved the line down and left the slope the same; small errors in position mainly made it flatter.
+- A wrong model gives a clearly lower line, even if its resolution looks plausible.
+- 7,727 selected copies gave 4.7 Å, 8,313 random ones 5.2 Å, and all 29,024 together 4.5 Å; in a second data set 20,580 selected copies were as good as all 70,725.
+- The authors call the number of copies the most important factor.
+- The same plot would answer how much each extra dwelling adds (my inference).
+- **Limits:** thousands of copies, where a street has tens (last part my inference); there is no theory yet that explains the line.
+
+### Scheres & Chen 2012
+
+*Prevention of overfitting in cryo-EM structure determination* ([link](https://doi.org/10.1038/nmeth.2115)).
+Version: read as text from PubMed Central, without the figure and supplement; not in `local/papers/`.
+Relevance: **medium**.
+
+- Shows that aligning all copies to one shared model makes the result look better than it is, because noise in the model pulls the copies towards it.
+- On simulated data the reported resolution was 4.6 Å, while the true one was 7.8 Å.
+- **Mechanism:** split the copies in two halves, align and merge each half on its own, and compare the two results.
+- On three real data sets this gave a realistic figure and never a worse model; in one case the model was better.
+- For merged dwellings this would estimate the accuracy without a dense reference scan (my inference).
+- **Limits:** does not show errors that both halves share (my inference); very small sets may suffer from being split, according to the authors.
+
+### Kil 2006
+
+*Laser scanner super-resolution* ([link](https://doi.org/10.2312/SPBG/SPBG06/009-015)).
+PDF: `Kil2006_Laser-Scanner-Super-resolution.pdf`.
+Relevance: **medium**.
+
+- Merges about 100 coarse scans of one object, each taken from a slightly different position, into one fine surface.
+- **Mechanism:** aligns the scans, averages the heights in a finer grid, aligns every scan again with the result, and repeats this about five times; the first repeat helps most.
+- The output grid was about four times finer than one scan, from 90 to 146 scans; details that no single scan shows became visible.
+- Noise falls fast at first and slowly after that (Fig. 3, p. 4).
+- The small random shifts matter: 100 scans from the same position gave less detail (p. 6).
+- The pattern of points falls differently on every dwelling, which gives such shifts for free (my inference).
+- Merging does not remove errors that occur in every scan.
+- The authors expect the method to suit time-of-flight scanners well, the type used in aircraft (last part my addition).
+- **Limits:** small objects at short range; results judged by eye.
+
+### Evangelidis & Horaud 2018
+
+*Joint alignment of multiple point sets with batch and incremental expectation-maximization* ([link](https://doi.org/10.1109/tpami.2017.2717829)).
+PDF: `Evangelidis2018_Joint-Alignment-of-Multiple-Point-Sets.pdf`.
+Version: the PDF is the preprint.
+Relevance: **medium**.
+
+- Aligns any number of point clouds at the same time, without choosing one of them as the example.
+- **Mechanism:** assumes that all points come from one hidden cloud of soft balls, and estimates that cloud and the position of every set in turns.
+- The hidden cloud is the merged model, and the size of each ball shows how well the sets agree there; large balls mostly hold stray points and can be removed.
+- In the same way large balls could show where dwellings differ (my inference).
+- With noise added, the error was 0.6 to 1.2 degrees, against 1.6 to 2.4 for the best other method; without noise the two were about equal.
+- A faster version adds the sets one by one, with somewhat larger errors.
+- **Limits:** needs a rough alignment or much overlap to start from; scans of single objects and rooms at short range.
+
+### Henderson 2013
+
+*Avoiding the pitfalls of single particle cryo-electron microscopy: Einstein from noise* ([link](https://doi.org/10.1073/pnas.1314449110)).
+**Not read in full**: based on the abstract and on an automatic summary of the page at PubMed Central, where it is free to read in a browser.
+Relevance: **medium** (as far as I can tell).
+
+- Warns that searching very noisy images with an example can produce a merged model that looks like the example, even if the images contain nothing but noise.
+- The same could happen when sparse points are searched with an ideal roof model (my inference).
