@@ -55,7 +55,21 @@ Both #cite(<Romanengo2026>, form: "author") and #cite(<Krishnakumar2026>, form: 
 
 === Approaches to Geometry Reconstruction <sec:reconstruction-approaches>
 
+The approaches to 3D city model reconstruction are broadly categorised into data-driven, model-driven, and hybrid @Wang2018 @Romanengo2026 @Krishnakumar2026.
+Data-driven approaches reconstruct the geometry purely based on point cloud information by fitting linear and planar primitives to it; model-driven approaches instead construct the building model from (a limited set of) volumetric primitives.
+Hybrid approaches combine the two, e.g. they often use data-driven reconstruction for roofs and extrude them to form walls of the building where point cloud data is more sparse.
+The surveys somewhat disagree on the exact categories or which methods should be assigned to each --- for instance, #cite(<Krishnakumar2026>, form: "author") do not distinguish hybrid methods from purely model-driven ones --- below, I'll broadly follow the classification established by #cite(<Romanengo2026>, form: "prose").
 
+==== Data-Driven Approaches
+(#cite(<Romanengo2026>, form: "author") call these _bottom-up_)
+
+
+
+==== Model-Driven Approaches
+(#cite(<Romanengo2026>, form: "author") call these _top-down_)
+
+==== Hybrid Approaches
+#cite(<Krishnakumar2026>, form: "prose") do not distinguish hybrid methods from purely model-driven ones.
 
 == Pattern Recognition
 
