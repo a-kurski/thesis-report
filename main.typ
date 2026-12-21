@@ -81,7 +81,10 @@
     .map(m => m.captures.first())
 )
 #let possible-missing-ref(it) = {
-  if it.element != none or str(it.target) in bib-keys {
+  if str(it.target) in bib-keys {
+    // cite directly: a plain @Key only becomes a citation one layout pass later
+    cite(it.target, supplement: if it.supplement == auto { none } else { it.supplement })
+  } else if it.element != none {
     it
   } else {
     text(fill: red)[\<Target not found: #emph(str(it.target))\>]
