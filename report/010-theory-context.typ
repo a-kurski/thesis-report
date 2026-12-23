@@ -16,7 +16,7 @@ The idea of a 3D city model can be traced back to #cite(<Batty2000>, form:"prose
 
 == Point Clouds
 
-== Reconstruction Methods
+== Reconstruction Methods <sec:reconstruction-methods>
 
 The past two decades saw a large number of attempts at automatic reconstruction of building geometry --- the earliest example I could find comes from 2001 --- it is a semi-manual approach based on roof plane detection for a single building @Vosselman2001.
 In the early 2010s, the first algorithms for city reconstruction start appearing.
@@ -159,6 +159,18 @@ For the LOD2 reconstruction, the partitions are extruded from the ground up to t
 
 
 == Pattern Recognition
+
+=== Repeated Patterns in Buildings
+
+#cite(<Zhu2013>, form: "prose") combine several of the approaches seen in @sec:reconstruction-methods.
+For each building in the dataset, they construct a graph of the roof's topology --- except each node in the graph represents a roof primitive rather than a plane.
+Based on the graphs and the dimensions of each primitive, similar buildings are detected.
+Performing global optimisation and registration using ICP on similar roofs improves the accuracy of reconstruction by reducing RMSE from 0.045m to 0.010m and outlier ratio from 1.55% down to 0.07%.
+
+#cite(<Nan2015>, form: "prose") perform 3D building reconstruction from photogrammetric point clouds and images.
+They detect facade details from images and augment the reconstruction by fitting facade elements onto it.
+The reconstruction here is demonstrated on one building, and the facade elements are modelled by hand rather than reconstructed based on point cloud geometry.
+
 
 == Mass Housing
 
