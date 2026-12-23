@@ -93,7 +93,7 @@ The approach is demonstrated to work on high density RGB point clouds obtained e
 *Planar primitive-based methods* can extract planes in all 3-dimensions --- including vertical walls, not just roofs.
 However, some methods only focus on roof and/or footprint extraction @Teo2019 @Nys2020 @Dehbi2020 @Bizjak2023.
 
-An early example of a fully 3D method has been developed by #cite(<Li2016a>, form: "prose") assuming a Manhattan-world hypothesis. #note[explain what Manhattan world is?]
+An early example of a fully 3D method has been developed by #cite(<Li2016b>, form: "prose") assuming a Manhattan-world hypothesis. #note[explain what Manhattan world is?]
 The algorithm appears to have been the foundation for PolyFit which offers reconstruction of polyhedral 3D objects @Nan2017.
 PolyFit works by finding candidate planes with RANSAC, pairwise intersecting them, and only keeping regions which serve as the object's boundary.
 Initially designed for different kinds of objects, PolyFit has later been adapted specifically for reconstructing city models @Huang2022 @Chen2022 @Chen2024.
