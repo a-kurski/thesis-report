@@ -1,6 +1,6 @@
 # Notes on the papers
 
-*Written by Claude. 2026-12-15, last section added 2026-12-16. Based on 180 papers read in full: 163 of the 212 in [`docs/literature.md`](../literature.md) and 17 others. The remaining 49 have no free PDF that I could download.*
+*Written by Claude. 2026-12-15, last sections added 2026-12-16 and 2026-12-23. Based on 181 papers read in full: 163 of the 212 in [`docs/literature.md`](../literature.md) and 18 others. The remaining 49 have no free PDF that I could download.*
 *Summary and advice are in [`literature-review.md`](literature-review.md); the PDFs are in `local/papers/`.*
 *The notes are based on the full text of each paper, unless an entry says "Not read in full".*
 *Anything marked as my inference, my arithmetic or my assessment is not in the paper.*
@@ -2605,3 +2605,22 @@ Relevance: **medium** (as far as I can tell).
 
 - Warns that searching very noisy images with an example can produce a merged model that looks like the example, even if the images contain nothing but noise.
 - The same could happen when sparse points are searched with an ideal roof model (my inference).
+
+## Added on 2026-12-23
+
+### Nan 2015
+
+*Template assembly for detailed urban reconstruction* ([link](https://doi.org/10.1111/cgf.12554)).
+PDF: `Nan2015_Template-Assembly-for-Detailed-Urban-Reconstruction.pdf`, with two supplements.
+Relevance: **high**.
+
+- Adds windows, doors and arches to coarse building models by placing 3D templates on the walls; what follows from it for the thesis is in [`leads-nan2015.md`](leads-nan2015.md).
+- **Input:** 6 to about 200 street-level photos per scene, the point cloud computed from them, a coarse model of boxes, and templates that a user draws on a photo.
+- Assumes that the buildings share a style, which the authors call reasonable for buildings by the same developer (p. 3).
+- **Mechanism:** first adjusts the boxes to fit both the points and the lines in the photos; then finds possible places for every template by comparing photos; then chooses the best set of places in one optimisation (0-1 linear programming).
+- The choice rewards a good match, even spacing, covering the facade and using few groups, and forbids overlap (pp. 6-7).
+- On 24 facades marked by hand it reached 93% overlap, against 85% for taking the best match first and 51% for an older way of comparing photos (p. 8).
+- Templates made for one building also worked on others in the same style (Fig. 11).
+- The copies are not merged: every copy gets the shape of the one hand-made template.
+- **Limits:** flat facades only; templates made by hand; doors hidden behind trees are missed and not filled in (Fig. 12); overlap is measured in the photos, 3D accuracy is not measured.
+- The weights were learned from hand-marked facades (p. 7); the paper does not say whether these are the same 24.

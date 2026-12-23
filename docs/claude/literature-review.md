@@ -4,6 +4,7 @@
 *Every paper has a short note in [`literature-notes.md`](literature-notes.md); the PDFs are in `local/papers/`, which git ignores.*
 *"My inference" marks a conclusion that is mine and not the paper's.*
 *Added on 2026-12-16: [`other-fields.md`](other-fields.md), on useful papers from outside the building domain.*
+*Added on 2026-12-23: [Nan 2015](https://doi.org/10.1111/cgf.12554), with what follows from it in [`leads-nan2015.md`](leads-nan2015.md).*
 
 ## In short
 
@@ -37,6 +38,7 @@ In this order.
 | [Wichmann & Kada 2016](https://doi.org/10.5194/isprs-annals-iii-3-371-2016) | 8 | merging in airborne data | The whole recipe on one building: find, group, align, merge, model, put back. |
 | [Zheng 2010](https://doi.org/10.1145/1833349.1778831) | 9 | merging copies | Why stacking the points is not enough, and how to merge planes and edges instead (street-level scans). |
 | [Kim 2012](https://doi.org/10.1145/2366145.2366157) | 11 | extensions | Stores a type together with the parts that may change length and the parts that only some copies have. |
+| [Nan 2015](https://doi.org/10.1111/cgf.12554) | 12 | LOD3 detail | Places 3D templates of windows and doors on coarse models, and reuses them on other buildings in the same style (street-level photos). |
 | [Ceylan 2017](https://doi.org/10.1111/cgf.12788) | 13 | a type with parameters | Works out which dimensions the copies share and which differ. |
 | [Mitra 2013](https://doi.org/10.1111/cgf.12010) | 23 | everything | Survey. Explains the vocabulary and the three steps behind almost every other paper here. |
 | [Pauly 2008](https://doi.org/10.1145/1399504.1360642) | 11 | finding repeats | Finds elements at regular spacing; a terrace with equal plot widths is its simplest case. |
@@ -82,7 +84,7 @@ None of these covers repetition between buildings in airborne data (my reading).
 
 ## Important papers outside `docs/literature.md`
 
-I found these while testing whether the idea is really new.
+I found these while testing whether the idea is really new, except Nan 2015, which Artemi pointed out.
 
 | Paper | Why it matters | Read |
 |---|---|---|
@@ -90,6 +92,7 @@ I found these while testing whether the idea is really new.
 | [Wichmann & Kada 2016](https://doi.org/10.5194/isprs-annals-iii-3-371-2016) | Merges similar dormers on one building; also section 6.2 of the thesis [Wichmann 2018](https://doi.org/10.14279/depositonce-6803). | yes |
 | [Ceylan 2017](https://doi.org/10.1111/cgf.12788) | Separates the dimensions that copies share from those that differ. | yes |
 | [Xu 2015](https://doi.org/10.3390/rs71215867) | Finds changes between two flights, such as new dormers; from ITC. | yes |
+| [Nan 2015](https://doi.org/10.1111/cgf.12554) | Adds facade detail to coarse models with templates, assuming that buildings by the same developer share their elements; chooses all copies at once. | yes |
 | [Meidow 2026](https://doi.org/10.5194/isprs-annals-xi-2-2026-313-2026) | Makes equal slopes and level ridges exact, at about 20 points/m²; calls dormers a problem because too few points are available. | yes |
 | [Min 2022](https://doi.org/10.3390/rs14081900) | Fills holes in a facade with points from another storey. | yes |
 | [Lu 2024](https://doi.org/10.1111/cgf.15238) | Groups similar buildings in a city point cloud and stores one per group, to save space. | abstract |
@@ -210,6 +213,7 @@ This step can also erase a real small difference, so check the leftover error pe
   Perhaps use all points to find the places, and the rare details to turn them the right way (my reading).
 - **One copy at a time, or all at once?**
   [Toldo 2008](https://doi.org/10.1007/978-3-540-88682-2_41) and [Isack 2011](https://doi.org/10.1007/s11263-011-0474-7) show how taking the best copy first can go wrong.
+  In [Nan 2015](https://doi.org/10.1111/cgf.12554), choosing all windows and doors of a facade together scored 93% overlap with the hand-marked answer, against 85% for taking the best match first.
   With fixed settings, improved one-by-one methods still came out best ([Barath 2019](https://doi.org/10.1109/iccv.2019.00388); [Kluger 2020](https://doi.org/10.1109/cvpr42600.2020.00469)).
 - **Are more copies always better?**
   In [Zheng 2010](https://doi.org/10.1145/1833349.1778831) the worse of two scans came out better because it had more repeats, and three copies were "probably too few".
@@ -276,7 +280,7 @@ Sharing a shape also has a price: when one copy changes, all change ([Vonthron 2
 | 1. Patterns on roofs | With footprints, compare dwelling with dwelling by a short description ([Oude Elberink 2014](https://doi.org/10.5194/isprsarchives-xl-3-239-2014)) and check with ICP. Without them, take the direction from the ridge and then look for the spacing ([Srinivasan 2015](https://doi.org/10.5244/c.29.136); [Pauly 2008](https://doi.org/10.1145/1399504.1360642)). | The unit found may be two dwellings instead of one ([Abbeloos 2017](https://doi.org/10.1109/3dv.2017.00056), Fig. 6a). |
 | 2. Same building project | Compare roofs as graphs of simple shapes ([Zhu 2013](https://doi.org/10.1117/12.2031520)), group them by following matches ([Kerber 2012](https://doi.org/10.1111/j.1467-8659.2012.03226.x)), first within a row and then between rows ([Shin 2016](https://doi.org/10.1007/978-3-319-29363-9_4)). | Parts that resemble another part were the ones missed most in [Hodan 2017](https://doi.org/10.1109/wacv.2017.103). |
 | 3. Align and merge | Align on planes and edges ([Zheng 2010](https://doi.org/10.1145/1833349.1778831); [Bokeloh 2009](https://doi.org/10.1111/j.1467-8659.2009.01410.x)) with shifts only ([Wichmann & Kada 2016](https://doi.org/10.5194/isprs-annals-iii-3-371-2016)); test whether the copies agree ([Aijazi 2014](https://doi.org/10.5194/isprsannals-ii-3-1-2014)). | ICP on all points locked onto parked cars in [Friedman 2012](https://doi.org/10.1007/s11263-012-0575-y). Work in local coordinates ([Shi 2016](https://doi.org/10.1111/cgf.12978); my inference for national grids). |
-| 4. Walls | Windows are holes in the wall, or points from behind the glass ([Tuttas 2011](https://doi.org/10.5194/isprsarchives-xxxviii-3-w22-131-2011); [Aijazi 2014](https://doi.org/10.5194/isprsannals-ii-3-1-2014)). Another storey can fill a hole ([Min 2022](https://doi.org/10.3390/rs14081900)). | Copies help most when each was seen from another side ([Violante 2025](https://doi.org/10.1145/3721238.3730727)); houses in one row are all seen from the same side (my inference). |
+| 4. Walls | Windows are holes in the wall, or points from behind the glass ([Tuttas 2011](https://doi.org/10.5194/isprsarchives-xxxviii-3-w22-131-2011); [Aijazi 2014](https://doi.org/10.5194/isprsannals-ii-3-1-2014)). Another storey can fill a hole ([Min 2022](https://doi.org/10.3390/rs14081900)). Templates can be placed on a coarse model ([Nan 2015](https://doi.org/10.1111/cgf.12554)). | Copies help most when each was seen from another side ([Violante 2025](https://doi.org/10.1145/3721238.3730727)); houses in one row are all seen from the same side (my inference). |
 | 5. BuildingParts | Optional and sliding parts ([Kim 2012](https://doi.org/10.1145/2366145.2366157)); shared and differing dimensions ([Ceylan 2017](https://doi.org/10.1111/cgf.12788)); grouping rules ([Wang 2011](https://doi.org/10.1111/j.1467-8659.2011.01885.x)). | Parts of a different size drop out of a pattern altogether ([Li 2010](https://doi.org/10.1016/j.cad.2009.10.001)). |
 | 6. CityJSON | Templates for installations, groups for projects (see above). | No templates for buildings. |
 
@@ -339,6 +343,7 @@ As far as the papers I read and my searches show:
 - Keep the difference between copies as information about a building.
   [Kim 2012](https://doi.org/10.1145/2366145.2366157) does so for furniture, with types that were learned beforehand; [Ceylan 2017](https://doi.org/10.1111/cgf.12788) does so for the dimensions of windows.
 - Use repeats between buildings to recover walls from the air.
+  [Nan 2015](https://doi.org/10.1111/cgf.12554) comes closest, but from street-level photos and with templates drawn by hand; it copies the shape and does not merge the data of the copies.
 
 Treat this list with care.
 I only found [Zhu 2013](https://doi.org/10.1117/12.2031520) at the very end, and OpenAlex lists no paper that cites it, so other work like it may be hidden too.
