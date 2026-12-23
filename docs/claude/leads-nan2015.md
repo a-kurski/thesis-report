@@ -62,10 +62,7 @@ I went through all 34 references and 38 citing papers that OpenAlex lists, mostl
 
 ## For your theory chapter
 
-The chapter on `main` says that the algorithm of `@Li2016a` (fitting boxes) "appears to have been the foundation for PolyFit".
-PolyFit itself says it generalises another paper by the same group (its p. 2): Li, Wonka & Nan 2016, [Manhattan-World Urban Reconstruction from Point Clouds](https://doi.org/10.1007/978-3-319-46493-0_4).
-It does not cite `@Li2016a`.
-Nan 2015 already chose from candidates with the same kind of optimisation (0-1 linear programming), but PolyFit does not credit it for that.
+Nan 2015 already chose from candidates with the same kind of optimisation as PolyFit (0-1 linear programming), but PolyFit does not credit it for that.
 
 ## If you read it yourself
 
