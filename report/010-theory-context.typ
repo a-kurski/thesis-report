@@ -14,14 +14,16 @@ The idea of a 3D city model can be traced back to #cite(<Batty2000>, form:"prose
 - LODs
 - digital twins
 
+== Point Clouds
+
 == Reconstruction Methods
 
-The past two decades saw a large number of attempts at automatic reconstruction of building geometry --- the earliest example I could find comes from 2001 and represents a semi-manual approach based on roof plane detection for a single building @Vosselman2001.
+The past two decades saw a large number of attempts at automatic reconstruction of building geometry --- the earliest example I could find comes from 2001 --- it is a semi-manual approach based on roof plane detection for a single building @Vosselman2001.
 In the early 2010s, the first algorithms for city reconstruction start appearing.
 #cite(<Romanengo2026>, form: "prose") and #cite(<Krishnakumar2026>, form: "prose") have recently conducted reviews of these algorithms.
 #cite(<Wang2018>, form: "prose") present an earlier review describing algorithms for reconstructing different kinds of urban objects, not just buildings: trees, vegetation, power lines etc.
 
-=== Typical Reconstruction Pipeline
+=== Reconstruction Pipeline
 
 Both #cite(<Romanengo2026>, form: "author") and #cite(<Krishnakumar2026>, form: "author") identify a generic city model reconstruction pipeline: it consists of acquistion, preprocessing, classification, segmentation, and finally geometry reconstruction. #note(block-style: (fill: oklch(80%, 0.1052, 20.23deg), inset: 3pt))[to Ken: do you think this should perhaps become a subsection?]
 
@@ -31,7 +33,7 @@ Both #cite(<Romanengo2026>, form: "author") and #cite(<Krishnakumar2026>, form: 
       Photogrammetric point clouds appear to be a relatively uncommon data source for 3D city models: only one method explicitly uses them as input #cite(<Li2021>, supplement: [cited in #cite(<Romanengo2026>, form: "prose")]).
     - *Laser scanning* is an active acquisition method which utilises lidar --- determining distance to object by shining a laser onto them and measuring the time it takes for the signal to return.
       Laser scanning is typically classified based on what the scanner is mounted onto: terrestrial laser scanning (TLS) if it is static and on the ground, mobile laser scanning (MLS) if it is mounted on a moving vehicle, and aerial laser scanning (ALS) if it is carried by an aeroplane or a drone.
-      Sometimes @Krishnakumar2026, drone laser scanning (UAVLS — unmanned aerial vehicle laser scanning) is distinguished from ALS.
+      Sometimes, drone laser scanning (UAVLS — unmanned aerial vehicle laser scanning) is distinguished from ALS @Krishnakumar2026.
       ALS appears to be the most common data source for 3D city models.
   Additionally, several reconstruction methods rely on non-point-cloud datasets --- most commonly, building footprints represented as vector data #cite(<Romanengo2026>, supplement: [p.4]) and sometimes, aerial or street view imagery #cite(<Romanengo2026>, supplement: [p.16]).
 + *Preprocessing* is required as raw point cloud data may contain acquisition artefacts or be misaligned.
@@ -56,20 +58,105 @@ Both #cite(<Romanengo2026>, form: "author") and #cite(<Krishnakumar2026>, form: 
 === Approaches to Geometry Reconstruction <sec:reconstruction-approaches>
 
 The approaches to 3D city model reconstruction are broadly categorised into data-driven, model-driven, and hybrid @Wang2018 @Romanengo2026 @Krishnakumar2026.
-Data-driven approaches reconstruct the geometry purely based on point cloud information by fitting linear and planar primitives to it; model-driven approaches instead construct the building model from (a limited set of) volumetric primitives.
+Data-driven approaches reconstruct the geometry purely based on point cloud information by fitting linear and planar primitives to it; model-driven approaches instead construct the building model from (a limited set of) primitives.
 Hybrid approaches combine the two, e.g. they often use data-driven reconstruction for roofs and extrude them to form walls of the building where point cloud data is more sparse.
 The surveys somewhat disagree on the exact categories or which methods should be assigned to each --- for instance, #cite(<Krishnakumar2026>, form: "author") do not distinguish hybrid methods from purely model-driven ones --- below, I'll broadly follow the classification established by #cite(<Romanengo2026>, form: "prose").
 
-==== Data-Driven Approaches
-(#cite(<Romanengo2026>, form: "author") call these _bottom-up_)
+==== Data-Driven Approaches #note[TODO SHORTEN THE FUCK OUT OF THIS]
+#cite(<Romanengo2026>, form: "author") separate the data-driven reconstruction methods --- which they call _bottom-up_ --- into those focused on extracting linear features and those focused on extracting planar features.
 
+The majority of *linear primitive-based methods* are usually 2.5D methods: they extract the building's foot- or roofprints and extrude the building's elevation within those.
+An early example of such an approach is presented by #cite(<Poullis2013>, form: "prose"): the edges of the roofs and smaller roof features are extracted, regularised/simplified, and extruded down to the ground level for what's in essence an LOD1 model.
+An evident shortcoming of this approach is the handling of sloping or curved roofs, which are represented with layers of cascading horizontal planes.
+The algorithm has subsequently been improved by #cite(<Chen2017>, form: "prose") and later again by #cite(<Poullis2020>, form: "prose"), but the improvements do not seem to address the layering effect.
 
+A "reverse" method --- utilised e.g. by 3dfier @Ledoux2021 --- uses existing linear features, extracted for instance from a topographic map, and forms extruded polyhedra based on elevation data obtained from a point cloud.
+An advantage of such an approach is in using an external dataset for classification and segmentation which allows for consistent LOD in reconstructed buildings.
+A topographic map also contains other types of surfaces which can thus also be reconstructed as volumetric 3D objects.
 
-==== Model-Driven Approaches
-(#cite(<Romanengo2026>, form: "author") call these _top-down_)
+A significant portion of the approaches partition the roof further into individual roof planes.
+#cite(<Li2016>, form: "prose") extract these from the height map, similar to #cite(<Poullis2013>, form: "prose").
+Several approaches instead extract candidate planes with dual contouring @Sun2013 @Zhang2018.
+One of the approaches @Xu2017 uses the detected edges to infer the topological relationship between the roof planes similarly to some of the model-driven methods (see @sec:reconstruction-model-driven).
+#cite(<Bauchet2024>, form: "prose") offer the most recent implementation of this concept: they first represent the roof as a planar partition based on planes detected and then regularise the vertices of the polygons before lifting them back into 3D.
+The resulting models are simpler and with fewer short edges than the competition.
 
-==== Hybrid Approaches
-#cite(<Krishnakumar2026>, form: "prose") do not distinguish hybrid methods from purely model-driven ones.
+A few of the linear primitive-based methods do offer full or near-full 3D.
+#cite(<Yi2017>, form: "prose") extract polygon boundary of both walls and roofs, partition the building into vertical slices and extract each as a simple extrusion before merging them.
+A similar approach is employed by #cite(<Wu2017>, form: "prose") and #cite(<Song2015>, form: "prose") who extract horizontal isocontours of the building at regular intervals and then constructing the surface between them.
+While this should support full 3D models, #cite(<Wu2017>, form: "author") assume that a building can only get wider towards the base and thus the results are 2.5D only.
+
+#cite(<Zuo2023>, form: "prose") perform LOD3 reconstruction by extracting boundaries between different surfaces from a point cloud.
+They do so by performing hierarchical segmentation: a learning model assigns labels to points of the point cloud --- "hierarchical" here means that e.g. "window" is essentially a sub-label of "wall". #note[this is some of my worst writing ever I'm afraid]
+The approach is demonstrated to work on high density RGB point clouds obtained either synthetically (from a 3D model) or with a UAV.
+
+*Planar primitive-based methods* can extract planes in all 3-dimensions --- including vertical walls, not just roofs.
+However, some methods only focus on roof and/or footprint extraction @Teo2019 @Nys2020 @Dehbi2020 @Bizjak2023.
+
+An early example of a fully 3D method has been developed by #cite(<Li2016a>, form: "prose") assuming a Manhattan-world hypothesis. #note[explain what Manhattan world is?]
+The algorithm appears to have been the foundation for PolyFit which offers reconstruction of polyhedral 3D objects @Nan2017.
+PolyFit works by finding candidate planes with RANSAC, pairwise intersecting them, and only keeping regions which serve as the object's boundary.
+Initially designed for different kinds of objects, PolyFit has later been adapted specifically for reconstructing city models @Huang2022 @Chen2022 @Chen2024.
+#cite(<Liu2024>, form: "prose") adopt a conceptually similar approach; however, they predict the vertices on which planes intersect using CNNs instead of extracting the planes first.
+
+==== Model-Driven Approaches <sec:reconstruction-model-driven> #note[ALSO PROBABLY SHORTEN THIS]
+Model-driven reconstruction methods (#cite(<Romanengo2026>, form: "author") call these _top-down_) all utilise a library of predefined primitives --- usually volumetric or multisurface primitives in 3D.
+In most cases, the primitives represent different roof shapes #note[figure?].
+These primitives are fit to the model by adjusting their dimensions and orientation; extruded to obtain three-dimensionality (if they are not already three-dimensional); and merged into one solid.
+These approaches can help ensure the validity of the resulting building geometry. #note[my inference --- need to check if supported by lit]
+
+The approaches adopted by #cite(<Xiong2015>, form: "prose") and #cite(<JarzabekRychard2016>, form: "prose") represent roof shapes as dual graphs of the roof's typology: a node is dual to a roof plane, and an edge denotes that two roof planes are adjacent to each other.
+A graph of a building's roof is decomposed into graphs for the primitives.
+The corresponding roof structures are then reconstructed and assembled into one building.
+#cite(<JarzabekRychard2016>, form: "prose", supplement: [p. 8]) note that the approach is highly sensitive to the accuracy of detecting roof planes and inferring the topological relationships --- an error there may result in an "impossible" roof structure.
+
+#cite(<Li2022>, form: "prose") suggest that a RANSAC-MPR (RANSAC, Multi-Primitive Based) approach is advantageous when dealing with an incomplete dataset.
+Their primitives are limited to only 4 roof shapes: shed (single-pitch), gable, hip, and pyramid.
+When testing the classification of roofs, the algorithm achieves a 98% accuracy --- several pyramid roofs are misidentified as hip which is likely due to a relative similarity in their appearance.
+#cite(<Li2022>, form: "author") claim that, assuming roof symmetry, holistic roof fitting can result in accurate reconstruction even with one or two roof faces missing --- it is unclear whether this specific claim is tested on real data. #note[TODO figure?]
+The recovered primitives are joined using boolean operations.
+// The authors validate their approach on the Vaihingen #note[TODO explain earlier what that is?] dataset.
+// On the dataset's Area 3 which consists largely of simple roof shapes, RANSAC-MPR achieves a correctness score of 100% and a vertical accuracy of 17.6cm.
+// However, the completeness of segmentation is lower at 86.2% and planimetric error is relatively high at 86cm, suggesting the method struggles with roof- or footprint accuracy. #note[this detail is probably superfluous?]
+
+The majority of model-driven approaches utilise multi-polygonal or polyhedral primitives but sometimes, other parametric shapes are used.
+#cite(<Poullis2009>, form: "prose") use ellipsoidal and planar primitives in addition to the library of roof shapes.
+This allows for a higher-fidelity reconstruction of, for instance, cathedral roofs or sports stadiums. #note[TODO figure?]
+
+==== Hybrid Approaches #note[I DON'T UNDERSTAND WHY CERTAIN APPROACHES ARE HYBRID AAHHHH]
+As the name suggest, hybrid approaches combine features of the above methods.
+For example, #cite(<Lafarge2012>, form: "prose") #cite(<Xu2020>, form: "prose") combine model- and data-driven approaches by using cylinders, spheres, and cones if a good fit cannot be achieved for a plane.
+The shape of the primitive is inferred through iterative optimisation.
+Where no good fit is found, the surface is represented with a mesh instead.
+
+#cite(<Liu2019>, form: "prose") propose an improvement to PolyFit by also detecting lines.
+This allows to better infer the topological relationships between planes and therefore aids the accuracy and completeness of the final model.
+
+#cite(<Sun2024>, form: "prose") combine several approaches described above.
+They extract roof planes; reconstruct the topological relationships between them as a graph; and infer vertical surfaces from said graph.
+Although plane extraction is performed as an intermediate step, the final model is wireframe only.
+
+#cite(<Akwensi2025>, form: "prose") address point cloud completeness by using a deep learning approach to fill the missing regions --- shadowing is a common problem with ALS.
+Building is reconstructed as a polygonal model based on corner detection in the upsampled model.
+
+#cite(<Chen2024>, form: "prose") propose PolyGNN, a neural network-based successor to PolyFit.
+Like PolyFit, it fits planes to the point cloud.
+Unlike Polyfit, it uses space partitioning --- instead of operations on plane segments, it performs operations on half-spaces.
+
+#cite(<Song2021>, form: "prose") propose improvement to reconstruction of curved --- cylindrical, conical, or spherical --- surfaces by deforming primitives to better fit the shape.
+
+#cite(<Wen2019>, form: "prose") combine ALS, TLS, and oblique imagery to construct textured LOD3 city models.
+The roofs and main facade features are extracted from point clouds and smaller features are extracted from oblique imagery.
+The topology of the features is subsequently refined and a polygonal model is produced.
+
+@Bauchet2019 is a recent adaptation of 2.5D linear feature-based approaches.
+
+#cite(<Peters2022>, form: "prose") employ a purely geometric method on a point cloud with known building footprints which combines planar and linear primitives.
+First, the roof planes within the footprint are extracted using region growing.
+Then, the boundaries of said planar regions are extracted based on either plane extent or plane intersections, and they are then regularised so that the roof planes form a planar partition when projected onto the XY-plane.
+For the LOD2 reconstruction, the partitions are extruded from the ground up to the corresponding roof plane in 3D.
+#cite(<Yarroudh2024>, form: "prose") claim that this method is best suited for building reconstruction from ALS data.
+
 
 == Pattern Recognition
 
