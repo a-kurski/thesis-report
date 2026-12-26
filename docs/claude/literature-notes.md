@@ -1,6 +1,6 @@
 # Notes on the papers
 
-*Written by Claude. 2026-12-15, last sections added 2026-12-16 and 2026-12-23. Based on 181 papers read in full: 163 of the 212 in [`docs/literature.md`](../literature.md) and 18 others. The remaining 49 have no free PDF that I could download.*
+*Written by Claude. 2026-12-15, last sections added 2026-12-16, 2026-12-23 and 2026-12-26. Based on 183 papers read in full: 163 of the 212 in [`docs/literature.md`](../literature.md) and 20 others. The remaining 49 have no free PDF that I could download.*
 *Summary and advice are in [`literature-review.md`](literature-review.md); the PDFs are in `local/papers/`.*
 *The notes are based on the full text of each paper, unless an entry says "Not read in full".*
 *Anything marked as my inference, my arithmetic or my assessment is not in the paper.*
@@ -2624,3 +2624,36 @@ Relevance: **high**.
 - The copies are not merged: every copy gets the shape of the one hand-made template.
 - **Limits:** flat facades only; templates made by hand; doors hidden behind trees are missed and not filled in (Fig. 12); overlap is measured in the photos, 3D accuracy is not measured.
 - The weights were learned from hand-marked facades (p. 7); the paper does not say whether these are the same 24.
+
+## Added on 2026-12-26
+
+### Peethambaran & Wang 2017
+
+*Enhancing urban façades via LiDAR-based sculpting* ([link](https://doi.org/10.1111/cgf.13097)).
+PDF: `Peethambaran2017_Enhancing-Urban-Facades-via-LiDAR-Based-Sculpting.pdf`.
+Relevance: **medium**.
+
+- Adds windows, doors and balconies to coarse building models by cutting templates out of the walls or adding them; what follows from it for the thesis is in [`leads-peethambaran2017.md`](leads-peethambaran2017.md).
+- **Input:** a coarse model (from Google Earth), a mobile laser scan of the same building, and flat templates drawn by a user, with a code per face for direction and depth.
+- **Mechanism:** matches scan planes to walls; treats holes in the scan as windows (p. 5); cuts the wall into storeys and tiles between the holes; places the best-fitting template in every tile; evens out the spacing.
+- Scores every storey by its likeness to its neighbours plus how much of it was scanned, and overwrites storeys less than 70% of the size of the best one (pp. 6-7).
+- The best storey is copied, not merged with the others, so a real difference between storeys can be lost (last part my inference).
+- One building of 4.7 million points got 520 windows from two templates (Fig. 15, Table 2); splitting that facade took 69 minutes.
+- Leaves airborne data aside because it covers walls only partly (p. 1).
+- **Limits:** flat walls with a regular grid; other ground or top floors must be flagged by hand; a user fine-tunes the alignment (p. 3); parts without any data can stay empty (p. 13).
+- **Limits of the test:** no count of right and wrong windows and no 3D accuracy; the one fitting test uses a single model, where a window of 1.4 × 1.5 m scores almost as well as the right one of 1.9 × 2.5 m (read off Fig. 22).
+
+### Becker & Haala 2009
+
+*Grammar supported facade reconstruction from mobile LiDAR mapping* ([PDF](https://www.isprs.org/proceedings/XXXVIII/3-W4/pub/CMRT09_Becker_Haala.pdf)).
+PDF: `Becker2009_Grammar-Supported-Facade-Reconstruction-from-Mobile-LiDAR-Mapping.pdf`.
+Relevance: **high**.
+
+- Learns the pattern of a facade where the scan is dense, and uses it to fill in the parts with few or no points.
+- **Input:** a mobile laser scan of the centre of Stuttgart with points about 4 cm apart, and the city's coarse 3D model (p. 2).
+- **Mechanism:** finds windows as holes in the scan and cuts them out of the coarse model; writes each storey as a string of wall and window tiles; finds sequences that occur more than once and turns them into rules with probabilities; applies the rules to the remaining walls.
+- The rules come only from the dense part of the facade, which is found from the spacing of the points (p. 5).
+- Also applied to houses without any scan, with rules from a few buildings nearby, and suggested for whole districts in one style (p. 6).
+- Scans that are dense on one side of a building only, as in the Estonian data, are the same situation from the air (my inference).
+- **Limits:** the filled-in facades are plausible guesses, not measurements; nothing is compared with a reference; flat facades only.
+- The journal version is [Becker 2009](https://doi.org/10.1016/j.isprsjprs.2009.06.002), which I have not read.

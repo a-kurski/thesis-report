@@ -49,7 +49,7 @@ In order of use to you.
 | Paper | Link to Nan 2015 | Why | Read by me |
 |---|---|---|---|
 | [Nan 2010](https://doi.org/10.1145/1833349.1778830), *SmartBoxes* | cited by it | The same idea on mobile laser scans, with a user pointing. Trusts the points where they are good and the regular spacing where they are poor (pp. 5-6); a copy may still differ in size (p. 8). | in full |
-| [Peethambaran & Wang 2017](https://doi.org/10.1111/cgf.13097), *LiDAR-based sculpting* | cites it | Fits templates of the smallest repeating facade part to laser scans, then cuts them into a coarse model. Looks like the closest successor. | abstract; get it through the library |
+| [Peethambaran & Wang 2017](https://doi.org/10.1111/cgf.13097), *LiDAR-based sculpting* | cites it | Fits templates of the smallest repeating facade part to laser scans, then cuts them into a coarse model. Looks like the closest successor. | in full, see [`leads-peethambaran2017.md`](leads-peethambaran2017.md) |
 | [Lin 2013](https://doi.org/10.1145/2461912.2461969), *residential scenes from LiDAR* | cited by it | A counter-argument: says low-rise housing lacks the repetition of high-rise buildings. You need an answer to that. | abstract |
 | [Froech 2024](https://doi.org/10.1007/978-3-031-43699-4_21), *facade details from MLS* | found while searching | Matches laser points to a library of window models. Only 57% right on a real facade (p. 12), and sensitive to sparse points (p. 16), so expect worse from the air. | in full |
 | [Kelly 2017](https://doi.org/10.1145/3130800.3130823), *BigSUR* | cites it | A similar optimisation for whole city blocks, using footprints, meshes and street photos. | abstract |
