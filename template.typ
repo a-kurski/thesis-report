@@ -251,11 +251,20 @@
     numbering: "i",
   )
 
-  let serif-font = ("Libertinus Serif", "TeX Gyre Pagella", "Palatino", "New Computer Modern") //-- https://www.1001fonts.com/tex-gyre-pagella-font.html
-  let sans-font = ("TeX Gyre Heros", "Source Sans Pro", "Calibri") //-- https://www.1001fonts.com/texgyreheros-font.html + https://github.com/adobe-fonts/source-sans-pro
-  let math-font = ("Libertinus Math", "Stix Two Math", "New Computer Modern Math") //-- free: https://github.com/stipub/stixfonts
-  // let math-font = ("TeX Gyre Pagella Math", "Stix Two Math", "New Computer Modern Math") //-- free: https://github.com/stipub/stixfonts
-  let mono-font = ("Consolas", "Monaco") //-- Input Mono Condensed
+  let serif-font = (
+    "Libertinus Serif",
+    // "TeX Gyre Pagella", "Palatino", "New Computer Modern"
+    )
+  let sans-font = (
+    "Libertinus Sans",
+    // "TeX Gyre Heros", "Source Sans Pro", "Calibri"
+    )
+  let math-font = ("Libertinus Math",
+    // "Stix Two Math", "New Computer Modern Math"
+    )
+  let mono-font = ("Inconsolata",
+    // "Consolas", "Monaco"
+    )
   set text(
     font: serif-font,
     size: 10pt,
@@ -266,6 +275,8 @@
   )
 
   show heading: set text(font: serif-font, weight: "bold")
+  //-- levels 1-3 in sans; level 4 (run-in) stays serif like the text it sits in
+  show heading.where(level: 1).or(heading.where(level: 2)).or(heading.where(level: 3)): set text(font: sans-font)
   show heading.where(level: 1): it => counter(figure.where(kind: image)).update(0) + it
   show heading.where(level: 1): it => counter(figure.where(kind: table)).update(0) + it
   show heading.where(level: 1): it => {
@@ -274,19 +285,19 @@
     // place(top+right)[
     //   #rect(fill: blue, width: 10%, height: 10%)
     // ]
-    align(left, text(font: serif-font, hyphenate: false, weight: "bold", size: 18pt, it))
+    align(left, text(font: sans-font, hyphenate: false, weight: "bold", size: 18pt, it))
     // note(counter(heading).get().first())
     // place(top, note(counter: none, side: "outer")[#text(font: sans-font, hyphenate: false, weight: "bold", size: 28pt, "1")])
     v(2em)
   }
   show heading.where(level: 2): it => {
     v(3em, weak: true)
-    text(font: serif-font, size: 14pt, weight: "bold", it)
+    text(font: sans-font, size: 14pt, weight: "bold", it)
     v(2em, weak: true)
   }
   show heading.where(level: 3): it => {
     v(3em, weak: true)
-    text(font: serif-font, size: 11pt, it)
+    text(font: sans-font, size: 11pt, it)
     v(1.5em, weak: true)
   }
   show heading.where(level: 4): it => {
