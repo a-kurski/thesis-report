@@ -23,14 +23,14 @@ Often, these models are built from point cloud (PC) data~--- #cite(<Romanengo202
 These work by extracting salient lines, planes, volumetric primitives, or some combination of the three from the point cloud data and constructing a model from those.
 
 It should be noted that PC data may come from several sources. Typically, those include:
-- *Photogrammetry*, where a PC is obtained by performing Multi-View Stereo (MVS) or Structure from Motion (SfM) reconstruction on images;
-- *Terrestrial laser scanning* (TLS), where a stationary scanner is used to capture the scene;
-- *Mobile laser scanning* (MLS), where a mobile --- often mounted on a car or other vehicle --- is used;
-- *Aerial laser scanning* (ALS), where a scanner is mounted on an airplane;
-- *Unmanned aerial vehicle laser scanning* (UAVLS), where a scanner is mounted on a drone.
+- *Photogrammetry*, where a PC is obtained with Multi-View Stereo (MVS) or Structure from Motion (SfM) algorithms on images;
+- *Terrestrial laser scanning* (TLS) uses a stationary laser scanner to capture the scene;
+- In *mobile laser scanning* (MLS), a moving --- often mounted on a car --- scanner is used;
+- In *aerial laser scanning* (ALS), the scanner is mounted on an aeroplane;
+- In *unmanned aerial vehicle laser scanning* (UAVLS), the scanner is mounted on a drone.
 
-
-
-[...]
-
-Point clouds innit
+The LOD of the reconstruction appears to be chiefly related to how the PC was acquired.
+#cite(<Wysocki2024>, form: "prose") list a number of existing semantic city models.
+Their research suggests that LOD3 is in practice only achieved from higher density, MLS scans --- ALS scans only enable LOD2.
+This is corroborated by the surveys @Romanengo2026 @Krishnakumar2026: the only method for LOD3 reconstruction they list has been tested on synthetic and UAVLS, not ALS, scans @Zuo2023.
+Additionally, there are methods for obtaining LOD3 by combining ALS scans with other data, commonly image data @Zhang2022 @Kelly2017 @Deblock2025.
