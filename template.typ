@@ -90,6 +90,23 @@
   },
 )
 
+//-- a #subfigure in the margin: same arguments, plus dy (shift down/up), side and alignment.
+//-- It hangs down from the line where it is called, so it stays clear of the chapter number
+//-- NB: as with #subfigure, the label goes inside: label: <fig:...>
+//-- in-wideblock keeps the main caption under the figure; otherwise it'd become a margin note itself
+#let notesubfigure(dy: 0pt, side: auto, alignment: "top", columns: 1fr, ..args) = marginalia.note(
+  counter: none,
+  alignment: alignment,
+  shift: "avoid",
+  dy: dy,
+  side: side,
+  {
+    in-wideblock.update(true)
+    subfigure(columns: columns, ..args)
+    in-wideblock.update(false)
+  },
+)
+
 #let minitoc(toc, youtube: none) = note(counter: none, dy:17pt)[
   #showybox(
     frame: (
