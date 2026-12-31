@@ -16,9 +16,11 @@ Different point densities may be used to evaluate (a) how well the pipeline perf
 
 Unfortunately, Tallinn is rather low on terraced houses --- I'm not aware of any historical examples; there are occasional rows of terraces built as part of a greenfield development.
 I am therefore planning to identify terraces in the Netherlands and use AHN6 (https://www.ahn.nl/dataroom) point cloud data to ensure the algorithm can reconstruct those too.
-British ALS data (https://environment.data.gov.uk/dataset/2e8d0733-4f43-48b4-9e51-631c25d1b0a9) is unfortunately much lower density than either Estonian or Dutch --- like lower-density Estonian datasets, they may be used to test the pipeline's performance.
+British ALS data (https://environment.data.gov.uk/survey) is unfortunately much lower density than either Estonian or Dutch data --- like lower-density Estonian datasets, they may be used to test the pipeline's performance.
 
 == Tools
+
+For data visualisation,
 
 Since specific data and tools have to be used, it's good to present these
 concretely, so that the mentors know that you have a grasp of all aspects of the project.
