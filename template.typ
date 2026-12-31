@@ -351,25 +351,37 @@
   // }
 
   //-- raw font
-  show raw: set text(font: mono-font)
+  //-- 1.175em, because Typst already scales raw to 0.8em: 0.8 * 1.175 = 0.94em, same as the links below
+  show raw: set text(font: mono-font, size: 1.175em)
 
   // Set link style
   // show link: set text(fill: rgb("#1a1a1a"), font: mono-font)
   //-- only online links (URLs, DOIs) are styled: blue + mono font;
   //-- internal links (citations, cross-references, margin-note numbers) stay black in the text font
   show link: it => if type(it.dest) == str {
-    text(fill: rgb("#3087b3"), font: mono-font, it)
+    text(fill: rgb("#3087b3"), font: mono-font, size: 0.94em, it)
   } else { it }
   // show link: set text(blue)
   // show ref: set text(blue)
 
 
   set list(indent: 1em, tight: true)
-  show list: it => v(1.5em, weak: true) + it + v(1.5em, weak: true)
   set enum(indent: 1em, tight: true)
-  show enum: it => v(1.5em, weak: true) + it + v(1.5em, weak: true)
   set terms(indent: 1em)
-  show terms: it => v(1.5em, weak: true) + it + v(1.5em, weak: true)
+  //-- space around a list, but not around the lists nested in it. Typst can't tell a show rule
+  //-- that a list is nested, so nested lists are marked by an (invisibly) different indent
+  let nested-indent = 1em + 0.001pt
+  let space-around-list(it) = if it.indent == nested-indent {
+    it + v(0.53em, weak: true) //-- = par leading: no gap before text that continues the item
+  } else {
+    set list(indent: nested-indent)
+    set enum(indent: nested-indent)
+    set terms(indent: nested-indent)
+    v(1.5em, weak: true) + it + v(1.5em, weak: true)
+  }
+  show list: space-around-list
+  show enum: space-around-list
+  show terms: space-around-list
 
   show quote: it => v(1.5em, weak: true) + pad(left: 2em, right: 2em, it) + v(1.5em, weak: true)
 
