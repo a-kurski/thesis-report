@@ -23,5 +23,11 @@
 #include "kickoff/060-planning.typ"
 #include "kickoff/070-tools_data.typ"
 
+// appendices
+#set heading(numbering: "A.1")
+#set figure(numbering: dependent-numbering("A.1"))
+#show heading.where(level: 1): set heading(supplement: [Appendix])
+#counter(heading).update(0)
+#include "kickoff/900-appendix.typ" //-- A
 
 #bibliography("references.bib", style: "chicago-author-date")

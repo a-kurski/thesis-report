@@ -2,25 +2,43 @@
 #import "@preview/gantty:0.5.1": gantt
 #import "@preview/unify:0.8.1": num,qty,numrange,qtyrange
 
-= Tools and datasets used
+= Tools and Datasets
 
 == Datasets
 
-The primary dataset (and thus the object of the reconstruction) will be the point clouds of Tallinn, Estonia, published by the national Land and Spatial Development Board: https://geoportaal.maaruum.ee/est/ruumiandmed/korgusandmed/aerolaserskaneerimise-korguspunktid-p499.html.
-Tallinn is captured approximately yearly, with most recent survey collected in 2024.
-However, not all surveys are equal as they are flown at different altitudes resulting in different point densities #note[https://geoportaal.maaruum.ee/est/ruumiandmed/korgusandmed/aerolaserskaneerimise-korguspunktid/als-iv-ring-2021-2024-p855.html]:
-- point clouds acquired from *low-altitude* (Estonian: "madal") surveys have the highest density at #qty(18, "pt/m^2", per: "/") --- although judging by the file size, the density may be lower for older scans.
-- point clouds acquired from *high-altitude*, or "default" (Estonian: "tava") surveys have a much lower density at ca #qtyrange(2, 4,  "pt/m^2", per: "/").
-- point clouds acquired from *forestry* (Estonian: "mets") surveys have lower densities still, reported at below #qty(1, "pt/m^2", per: "/").
-Different point densities may be used to evaluate (a) how well the pipeline performs on "worse" data and (b) how much it helps with the quality of reconstruction.
+=== ALS Data
 
-Unfortunately, Tallinn is rather low on terraced houses --- I'm not aware of any historical examples; there are occasional rows of terraces built as part of a greenfield development.
-I am therefore planning to identify terraces in the Netherlands and use AHN6 (https://www.ahn.nl/dataroom) point cloud data to ensure the algorithm can reconstruct those too.
-British ALS data (https://environment.data.gov.uk/survey) is unfortunately much lower density than either Estonian or Dutch data --- like lower-density Estonian datasets, they may be used to test the pipeline's performance.
+Point clouds of Tallinn, Estonia are published by the national Land and Spatial Development Board #note[https://geoportaal.maaruum.ee/est/ruumiandmed/korgusandmed/aerolaserskaneerimise-korguspunktid-p499.html].
+Tallinn is captured approximately yearly though there are substantial differences year-on-year: different surveys are flown at different altitudes which results in different point densities #note[https://geoportaal.maaruum.ee/est/ruumiandmed/korgusandmed/aerolaserskaneerimise-korguspunktid/als-iv-ring-2021-2024-p855.html]:
+I will primarily use point clouds acquired from *low-altitude* (Estonian: "madal") surveys which have the highest density at #qty(18, "pt/m^2", per: "/") in the 2024 survey.
+Other surveys have lower point densities and may be used to evaluate how the pipeline performs on "worse" data.
+
+Dutch point cloud data is available as part of the AHN survey #note[https://www.ahn.nl/dataroom] --- Rotterdam, Delft, and The Hague are all included in AHN6, its most recent version.
+Minimum point density #note[https://docs.3dbag.nl/nl/overview/sources/] of AHN6 is #qty(10, "pt/m^2", per: "/").
+
+In the UK, ALS data is collected and published separately by each country.
+English ALS data is published by Defra #note[Department for Environment, Food and Rural Affairs; https://environment.data.gov.uk/survey]. It includes a country-wide survey with point density of ca.  #qty(2, "pt/m^2", per: "/") and several localised surveys with different, seemingly slightly higher point densities.
+Scottish ALS data is published on the Scottish Remote Sensing Portal #note[https://remotesensingdata.gov.scot/data#/list]. Edinburgh has been captured during Phase V of the LiDAR for Scotland survey, which has the density of #qty(4, "pt/m^2", per: "/").
+
+=== Other Datasets
+
+Building3D is a dataset/benchmark containing every building in Tallinn (and other Estonian cities). Its primary purpose is roof segmentation/reconstruction and the resulting models are LOD2-equivalent.
+
+SensatUrban is an UAVLS PC of parts of Cambridge, Birmingham; and York. Although the primary purpose of the dataset is PC annotation, I propose it may also be used to help assess the pipeline's performance on British data.
+
+// UrbanBIS is interesting but I don't need more datasets especially those not matching ALS
 
 == Tools
 
-For data visualisation,
+I have not yet decided on Python vs C++ --- I'm partial to Python but its CGAL bindings appear somewhat limited.
+I suspect the decision to use either (or both) will be made later in the project, likely guided by the implementation needs and guidance from Ken, Ravi, and an LLM.
 
-Since specific data and tools have to be used, it's good to present these
-concretely, so that the mentors know that you have a grasp of all aspects of the project.
+I do expect that an LLM will be used to aid with production of the code. I am currently using Anthropic's Claude (see @app:ai-statement) but that might change.
+
+For dealing with point clouds, I expect to use `CloudCompare` for visualisation and `laspy` (Python) or `LASlib` (C++) for processing.
+`Open3D` (which I know has good Python support and _some_ C++ support) can be used for point cloud registration.
+
+`CGAL` would be my first choice for geometry reconstruction assuming C++. Individual function of `CGAL` appear to be available within disparate Python libraries.
+
+For dealing with CityJSON, the official set of tools will be used: `ninja` for visualisation, `cjio` for handling CityJSON files, and `cjval` for schema validation.
+Additionally, `val3dity` will be used for geometry validation.
